@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern of the Sunken Vault — a maze game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="brand">
+      <div id="lampMark" aria-hidden="true"><span></span></div>
+      <div>
+        <h1>Lantern of the Sunken Vault</h1>
+        <p id="subtitle">Chart the drowned halls · steal the star-gems · outrun the wardens · reach the Sun Door</p>
+      </div>
+    </div>
+    <div id="topStats">
+      <div class="stat"><label>TIME</label><strong id="hudTime">00:00.0</strong></div>
+      <div class="stat"><label>STEPS</label><strong id="hudSteps">0</strong></div>
+      <div class="stat"><label>SCORE</label><strong id="hudScore">0</strong></div>
+      <div class="stat accent"><label>LEVEL</label><strong id="hudLevel">1 / 5</strong></div>
+    </div>
+  </header>
+
+  <main id="layout">
+    <section id="stageWrap">
+      <div id="stageHead">
+        <div>
+          <h2 id="levelName">I. The Drowned Antechamber</h2>
+          <p id="objective">Objective: find the brass key, open the vault door, escape through the glowing Sun Door.</p>
+        </div>
+        <div id="hearts" title="Health"></div>
+      </div>
+      <div id="canvasFrame">
+        <canvas id="game" width="864" height="512" aria-label="Maze play field"></canvas>
+        <div id="overlay" hidden>
+          <div id="overlayCard">
+            <p id="overlayKicker">LEVEL COMPLETE</p>
+            <h2 id="overlayTitle">The Sun Door opens</h2>
+            <p id="overlayBody"></p>
+            <div id="overlayStats"></div>
+            <button id="overlayButton" type="button">Descend to the next hall</button>
+            <p id="overlayHint">Press Enter to continue · R to replay this hall</p>
+          </div>
+        </div>
+        <div id="toast" hidden></div>
+      </div>
+      <div id="tickerBar">
+        <span id="tickerLabel">VAULT LOG</span>
+        <div id="ticker">Your lantern sputters awake. Somewhere below, a Sun Door is humming.</div>
+      </div>
+      <div id="controlsBar">
+        <span><kbd>WASD</kbd>/<kbd>←↑↓→</kbd> move</span>
+        <span><kbd>Click</kbd> corridor = pathfind</span>
+        <span><kbd>Shift</kbd> dash</span>
+        <span><kbd>P</kbd>/<kbd>R</kbd>/<kbd>M</kbd></span>
+        <div id="stepButtons" aria-label="On-screen steps">
+          <button data-dir="-1,0" type="button" aria-label="Step west">◀</button>
+          <button data-dir="0,-1" type="button" aria-label="Step north">▲</button>
+          <button data-dir="0,1" type="button" aria-label="Step south">▼</button>
+          <button data-dir="1,0" type="button" aria-label="Step east">▶</button>
+          <button data-dir="0,0" type="button" aria-label="Wait a beat">●</button>
+        </div>
+        <div id="buttons">
+          <button id="btnPause" type="button">Pause</button>
+          <button id="btnRestart" type="button">Restart hall</button>
+          <button id="btnSound" type="button">Sound: on</button>
+        </div>
+      </div>
+    </section>
+
+    <aside id="sidebar">
+      <section class="panel" id="mapPanel">
+        <div class="panelHead"><h3>Cartographer's Map</h3><span id="exploredPct">0% charted</span></div>
+        <canvas id="minimap" width="336" height="164" aria-label="Explored map"></canvas>
+        <div id="mapLegend">
+          <span><i class="dot you"></i>You</span>
+          <span><i class="dot exit"></i>Sun Door</span>
+          <span><i class="dot key"></i>Key</span>
+          <span><i class="dot gem"></i>Gem</span>
+          <span><i class="dot warden"></i>Warden</span>
+        </div>
+        <p id="mapNote">Ink follows your lantern; unexplored halls stay blank parchment.</p>
+      </section>
+
+      <section class="panel" id="satchelPanel">
+        <div class="panelHead"><h3>Satchel &amp; Run</h3><span id="runGrade">Grade —</span></div>
+        <div class="meterRow"><span>◆ Star-gems</span><strong id="hudGems">0 / 8</strong></div>
+        <div class="meter"><div id="gemMeter"></div></div>
+        <div class="meterRow"><span>⚷ Brass keys</span><strong id="hudKeys">0</strong></div>
+        <div class="meterRow"><span>◉ Gold coins</span><strong id="hudCoins">0</strong></div>
+        <div class="meterRow"><span>✦ Lantern oil</span><strong id="hudOil">steady</strong></div>
+        <div class="meter"><div id="oilMeter"></div></div>
+        <div class="meterRow"><span>➤ Distance to Sun Door</span><strong id="hudDist">— steps</strong></div>
+        <div class="meterRow"><span>☠ Wardens awake</span><strong id="hudWardens">0</strong></div>
+        <div class="meterRow"><span>✚ Wrong turns</span><strong id="hudWrong">0</strong></div>
+      </section>
+
+      <section class="panel" id="wardenPanel">
+        <div class="panelHead"><h3>Wardens of this Hall</h3><span id="wardenMood">patrolling</span></div>
+        <ul id="wardenList"></ul>
+      </section>
+
+      <section class="panel" id="notesPanel">
+        <div class="panelHead"><h3>Vault Notes</h3><span>read &amp; survive</span></div>
+        <ul id="notesList">
+          <li><b class="nGem">◆ Star-gems</b> hide in dead ends — detours pay, combos multiply.</li>
+          <li><b class="nKey">⚷ Brass keys</b> open the locked vault doors on the true path.</li>
+          <li><b class="nOil">✦ Oil flasks</b> widen the lantern for 20s: spot wardens first.</li>
+          <li><b class="nTrap">☠ Spike traps</b> cost a heart. Wardens cost one too — break their line of sight.</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+  <footer id="footbar">
+    <span>Five seeded halls, each larger and meaner than the last. Every run is timed, every step counted, every wrong turn remembered.</span>
+    <span id="seedLabel">seed —</span>
+  </footer>
+</div>
+<script type="module" src="src/game.js"></script>
+</body>
+</html>

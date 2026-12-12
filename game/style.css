@@ -1,0 +1,94 @@
+/* Lantern of the Sunken Vault — deep-sea brass, parchment and lantern gold. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #eaf2ff; --muted: #9db4d8; --gold: #ffc857; --teal: #2ee6c8;
+  --panel: #101c33; --panel2: #0b1526; --line: #2b4470; --red: #ff5d73;
+}
+html, body { background: #050b18; color: var(--ink); font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif; }
+body {
+  min-height: 100vh; padding: 8px 14px 6px;
+  background:
+    radial-gradient(900px 480px at 18% -10%, rgba(46,230,200,.16), transparent 60%),
+    radial-gradient(1000px 560px at 88% -20%, rgba(255,200,87,.14), transparent 60%),
+    linear-gradient(180deg, #071224, #040913 70%);
+}
+#app { max-width: 1280px; margin: 0 auto; }
+#topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 2px 2px 9px; }
+#brand { display: flex; gap: 13px; align-items: center; min-width: 0; }
+#lampMark {
+  width: 46px; height: 46px; flex: 0 0 auto; border: 2px solid var(--gold); border-radius: 12px 12px 16px 16px;
+  background: linear-gradient(180deg, #2a1e05, #141021); display: grid; place-items: center;
+  box-shadow: 0 0 22px rgba(255,200,87,.45), inset 0 0 14px rgba(255,200,87,.35);
+}
+#lampMark span { width: 17px; height: 24px; border-radius: 50% 50% 46% 46%; background: radial-gradient(circle at 50% 68%, #fff6cf, #ffc857 55%, #ff8a3d); box-shadow: 0 0 16px #ffc857; }
+h1 { font-family: Georgia, "Times New Roman", serif; font-size: 27px; letter-spacing: .4px; color: #fff3d6; text-shadow: 0 2px 14px rgba(255,200,87,.35); white-space: nowrap; }
+#subtitle { color: var(--muted); font-size: 12.5px; margin-top: 2px; white-space: nowrap; }
+#topStats { display: flex; gap: 8px; }
+.stat { background: linear-gradient(180deg, #16263f, #0c1830); border: 1px solid var(--line); border-radius: 10px; padding: 6px 14px 7px; text-align: center; min-width: 104px; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.stat label { display: block; font-size: 10px; letter-spacing: 2.2px; color: var(--muted); }
+.stat strong { font-size: 21px; font-variant-numeric: tabular-nums; color: #ffffff; }
+.stat.accent strong { color: var(--gold); }
+#layout { display: flex; gap: 12px; align-items: stretch; }
+#stageWrap { flex: 1 1 auto; min-width: 0; }
+#stageHead { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 0 2px 7px; }
+#levelName { font-family: Georgia, serif; font-size: 19px; color: var(--teal); }
+#objective { color: #c9dcff; font-size: 13px; margin-top: 2px; }
+#hearts { font-size: 21px; letter-spacing: 3px; color: var(--red); text-shadow: 0 0 10px rgba(255,93,115,.6); white-space: nowrap; }
+#hearts .lost { color: #33456b; text-shadow: none; }
+#canvasFrame { position: relative; border: 2px solid #35558c; border-radius: 14px; overflow: hidden; background: #081426; box-shadow: 0 14px 40px rgba(0,0,0,.55), 0 0 0 4px rgba(46,230,200,.06), inset 0 0 60px rgba(0,0,0,.5); }
+#game { display: block; width: 100%; height: auto; cursor: crosshair; }
+#overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(3,8,20,.55); backdrop-filter: blur(1.5px); }
+#overlay[hidden] { display: none; }
+#overlayCard { width: min(520px, 88%); text-align: center; background: linear-gradient(180deg, rgba(24,40,68,.97), rgba(10,20,40,.97)); border: 2px solid var(--gold); border-radius: 16px; padding: 24px 30px 18px; box-shadow: 0 0 44px rgba(255,200,87,.35); }
+#overlayKicker { letter-spacing: 4px; font-size: 11px; color: var(--teal); }
+#overlayTitle { font-family: Georgia, serif; font-size: 31px; color: #fff3d6; margin: 6px 0 8px; }
+#overlayBody { color: #c9dcff; font-size: 14px; line-height: 1.45; }
+#overlayStats { display: flex; justify-content: center; gap: 10px; margin: 15px 0; flex-wrap: wrap; }
+#overlayStats div { background: #0a1730; border: 1px solid var(--line); border-radius: 9px; padding: 7px 13px; min-width: 92px; }
+#overlayStats label { display: block; font-size: 9.5px; letter-spacing: 1.8px; color: var(--muted); }
+#overlayStats strong { font-size: 18px; color: var(--gold); font-variant-numeric: tabular-nums; }
+#overlayButton { font: inherit; font-weight: 700; font-size: 15px; color: #241703; background: linear-gradient(180deg, #ffe08a, #ffc857); border: 0; border-radius: 10px; padding: 11px 22px; cursor: pointer; box-shadow: 0 4px 18px rgba(255,200,87,.45); }
+#overlayButton:hover { filter: brightness(1.07); }
+#overlayHint { color: var(--muted); font-size: 11.5px; margin-top: 9px; }
+#toast { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); background: rgba(8,20,42,.93); border: 1.5px solid var(--gold); color: #fff3d6; font-weight: 700; font-size: 15px; border-radius: 999px; padding: 8px 20px; box-shadow: 0 6px 24px rgba(0,0,0,.5), 0 0 18px rgba(255,200,87,.35); white-space: nowrap; }
+#tickerBar { display: flex; gap: 10px; align-items: center; margin-top: 8px; background: linear-gradient(90deg, #13233f, #0b1730); border: 1px solid var(--line); border-radius: 9px; padding: 6px 12px; font-size: 13px; }
+#tickerLabel { font-size: 10px; letter-spacing: 2px; color: var(--gold); font-weight: 700; white-space: nowrap; }
+#ticker { color: #d7e6ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#controlsBar { display: flex; gap: 11px; align-items: center; flex-wrap: nowrap; margin-top: 7px; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+kbd { background: #1a2c4c; border: 1px solid #3a5a94; border-bottom-width: 2.5px; border-radius: 5px; padding: 1px 6px; color: #eaf2ff; font-family: inherit; font-size: 11.5px; }
+#buttons { margin-left: auto; display: flex; gap: 7px; }
+#buttons button { font: inherit; font-size: 12.5px; font-weight: 700; color: var(--ink); background: linear-gradient(180deg, #1d3358, #12233f); border: 1px solid #3a5a94; border-radius: 8px; padding: 6px 13px; cursor: pointer; }
+#buttons button:hover { border-color: var(--teal); color: var(--teal); }
+#sidebar { width: 360px; flex: 0 0 360px; display: flex; flex-direction: column; gap: 10px; }
+.panel { background: linear-gradient(180deg, var(--panel), var(--panel2)); border: 1px solid var(--line); border-radius: 13px; padding: 11px 13px 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 8px 22px rgba(0,0,0,.35); }
+.panelHead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.panelHead h3 { font-family: Georgia, serif; font-size: 15.5px; color: #fff3d6; }
+.panelHead span { font-size: 11.5px; color: var(--teal); font-weight: 700; }
+#minimap { display: block; width: 100%; height: auto; border-radius: 9px; border: 1.5px solid #8a6a2f; background: #e8d9ae; box-shadow: inset 0 0 24px rgba(120,84,20,.45); }
+#mapLegend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 11.5px; color: #c9dcff; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.dot.you { background: #ffd23d; box-shadow: 0 0 7px #ffd23d; } .dot.exit { background: #2ee6c8; box-shadow: 0 0 7px #2ee6c8; }
+.dot.key { background: #ff9f2e; } .dot.gem { background: #6ee7ff; } .dot.warden { background: #ff5d73; box-shadow: 0 0 7px #ff5d73; }
+#mapNote, #tip { color: var(--muted); font-size: 11.5px; line-height: 1.4; margin-top: 7px; }
+.meterRow { display: flex; justify-content: space-between; font-size: 13px; padding: 2.5px 0; color: #d7e6ff; }
+.meterRow strong { color: #fff; font-variant-numeric: tabular-nums; }
+.meter { height: 8px; background: #0a1730; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; margin: 1px 0 5px; }
+.meter div { height: 100%; width: 0%; border-radius: 99px; transition: width .35s ease; }
+#gemMeter { background: linear-gradient(90deg, #38b6ff, #6ee7ff); box-shadow: 0 0 10px rgba(110,231,255,.7); }
+#oilMeter { background: linear-gradient(90deg, #ff8a3d, #ffc857); box-shadow: 0 0 10px rgba(255,200,87,.7); }
+#wardenList { list-style: none; }
+#wardenList li { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; padding: 3.5px 0; border-bottom: 1px dashed rgba(80,115,175,.35); color: #d7e6ff; white-space: nowrap; }
+#wardenList li:last-child { border-bottom: 0; }
+#wardenList .wname { font-weight: 700; color: #ffb3bf; }
+#wardenList .wstate { color: var(--muted); font-variant-numeric: tabular-nums; }
+#wardenList .wstate.hunting { color: var(--red); font-weight: 700; }
+#stepButtons { display: flex; gap: 5px; }
+#stepButtons button { width: 30px; height: 28px; font-size: 12px; color: var(--gold); background: linear-gradient(180deg, #1d3358, #101f3a); border: 1px solid #3a5a94; border-radius: 8px; cursor: pointer; }
+#stepButtons button:hover { border-color: var(--gold); }
+#notesList { list-style: none; }
+#notesList li { font-size: 12px; line-height: 1.35; color: #c9dcff; padding: 2.5px 0; border-bottom: 1px dashed rgba(80,115,175,.3); }
+#notesList li:last-child { border-bottom: 0; }
+.nGem { color: #8ff1ff; } .nKey { color: #ffb347; } .nOil { color: #ffc857; } .nTrap { color: #ff8fa3; }
+#footbar { display: flex; justify-content: space-between; gap: 16px; color: #7e97c2; font-size: 11.5px; padding-top: 8px; }
+#seedLabel { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 980px) { #layout { flex-direction: column; } #sidebar { width: auto; flex: none; } h1, #subtitle { white-space: normal; } }
